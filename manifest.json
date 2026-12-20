@@ -1,0 +1,108 @@
+{
+  "schemaVersion": 1,
+  "id": "auxxed.kbd-backlight",
+  "name": "Keyboard Backlight",
+  "version": "1.0.0",
+  "author": "Auxxed",
+  "license": "MIT",
+  "description": "Keyboard backlight control in the bar with brightness slider, scroll/click shortcuts, RGB modes and Omarchy theme accent sync, plus ASUS TUF power-gate wake rescue.",
+  "kinds": [
+    "service",
+    "bar-widget"
+  ],
+  "entryPoints": {
+    "service": "Service.qml",
+    "barWidget": "Panel.qml"
+  },
+  "barWidget": {
+    "displayName": "Keyboard Backlight",
+    "description": "Control laptop keyboard backlight brightness, RGB color/effects, theme accent sync, and ASUS TUF WMI power-gate wake rescue directly from the Omarchy bar.",
+    "category": "System",
+    "aliases": [
+      "keyboard",
+      "backlight",
+      "kbd",
+      "rgb",
+      "aura",
+      "asus",
+      "tuf",
+      "light"
+    ],
+    "allowMultiple": false,
+    "defaultSection": "right",
+    "defaults": {
+      "showLevel": false,
+      "device": "",
+      "syncThemeAccent": false,
+      "rgbMode": 0,
+      "rgbSpeed": 1,
+      "rgbColor": "#FFFFFF",
+      "asusBoot": true,
+      "asusAwake": true,
+      "asusSleep": false,
+      "asusShutdown": false
+    },
+    "schema": [
+      {
+        "key": "showLevel",
+        "type": "boolean",
+        "label": "Show level in bar",
+        "description": "Display the brightness percentage next to the keyboard icon in the bar"
+      },
+      {
+        "key": "device",
+        "type": "string",
+        "label": "LED device",
+        "description": "Sysfs LED name under /sys/class/leds (empty auto-detects *kbd_backlight*)"
+      },
+      {
+        "key": "syncThemeAccent",
+        "type": "boolean",
+        "label": "Sync RGB with Omarchy theme",
+        "description": "Automatically match keyboard RGB color to your active Omarchy theme accent when passwordless RGB access is enabled"
+      },
+      {
+        "key": "rgbMode",
+        "type": "number",
+        "label": "RGB effect mode",
+        "description": "0 = Static, 1 = Breathing, 2 = Color Cycle, 3 = Strobe"
+      },
+      {
+        "key": "rgbSpeed",
+        "type": "number",
+        "label": "RGB effect speed",
+        "description": "0 = Slow, 1 = Medium, 2 = Fast"
+      },
+      {
+        "key": "rgbColor",
+        "type": "string",
+        "label": "RGB color",
+        "description": "Hex RGB color (e.g. #FFFFFF)"
+      },
+      {
+        "key": "asusBoot",
+        "type": "boolean",
+        "label": "ASUS TUF boot lighting",
+        "description": "Enable keyboard backlight during boot"
+      },
+      {
+        "key": "asusAwake",
+        "type": "boolean",
+        "label": "ASUS TUF awake lighting",
+        "description": "Enable keyboard backlight while awake"
+      },
+      {
+        "key": "asusSleep",
+        "type": "boolean",
+        "label": "ASUS TUF sleep lighting",
+        "description": "Enable keyboard backlight while sleeping"
+      },
+      {
+        "key": "asusShutdown",
+        "type": "boolean",
+        "label": "ASUS TUF shutdown lighting",
+        "description": "Enable keyboard backlight during shutdown"
+      }
+    ]
+  }
+}
