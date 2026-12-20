@@ -43,6 +43,25 @@ git clone https://github.com/Auxxed/omarchy-kbd-backlight ~/.config/omarchy/plug
 omarchy bar put auxxed.kbd-backlight --section right
 ```
 
+## Removal
+
+```bash
+omarchy plugin remove auxxed.kbd-backlight
+```
+
+If you enabled the optional passwordless RGB udev rule from Settings, you can remove it inside the panel (**Settings → Remove passwordless RGB rule**) or manually:
+
+```bash
+sudo rm -f /etc/udev/rules.d/90-omarchy-kbd-backlight.rules
+sudo udevadm control --reload-rules
+```
+
+## External Dependencies
+
+- `brightnessctl` (shipped in `omarchy-base`) — adjusts `/sys/class/leds/*kbd_backlight*` brightness without root via `systemd-logind`
+- `python3` — runs the local `bin/kbdctl.py` helper (`-I -S`, standard library only, no third-party Python packages)
+- `pkexec` (polkit, shipped with Omarchy) — optional, only invoked when writing root-only `kbd_rgb_mode`, ASUS TUF `0x00100057` WMI rescue, or installing/removing the optional udev rule
+
 ## IPC Usage
 
 ```bash
