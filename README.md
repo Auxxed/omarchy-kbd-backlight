@@ -56,11 +56,23 @@ sudo rm -f /etc/udev/rules.d/90-omarchy-kbd-backlight.rules
 sudo udevadm control --reload-rules
 ```
 
-## External Dependencies
+## External Dependencies & Privilege Model
 
 - `brightnessctl` (shipped in `omarchy-base`) — adjusts `/sys/class/leds/*kbd_backlight*` brightness without root via `systemd-logind`
-- `python3` — runs the local `bin/kbdctl.py` helper (`-I -S`, standard library only, no third-party Python packages)
-- `pkexec` (polkit, shipped with Omarchy) — optional, only invoked when writing root-only `kbd_rgb_mode`, ASUS TUF `0x00100057` WMI rescue, or installing/removing the optional udev rule
+- `python3` — runs the local `bin/kbdctl.py` helper **unprivileged** (`-I -S`, standard library only, no third-party Python packages); the plugin never elevates `bin/kbdctl.py` or any file from the plugin checkout as root
+- `pkexec` (polkit, shipped with Omarchy) — optional; only invokes fixed, root-owned system binaries (`/usr/bin/tee`, `/usr/bin/cat`, `/usr/bin/install`, `/usr/bin/rm`, `/usr/bin/udevadm`, `/usr/bin/chgrp`, `/usr/bin/chmod`) directly when writing root-only `kbd_rgb_mode`, ASUS TUF `0x00100057` WMI debugfs entries, or managing the optional udev rule
+
+If you prefer installing the optional passwordless RGB udev rule in one terminal command instead of via the Settings button:
+
+```bash
+sudo tee /etc/udev/rules.d/90-omarchy-kbd-backlight.rules >/dev/null <<'EOF'
+# Allow wheel users to update keyboard RGB mode without root
+ACTION=="add|change", SUBSYSTEM=="leds", KERNEL=="*kbd_backlight*", RUN+="/usr/bin/chgrp wheel /sys%p/kbd_rgb_mode", RUN+="/usr/bin/chmod 0660 /sys%p/kbd_rgb_mode"
+EOF
+sudo chmod 0644 /etc/udev/rules.d/90-omarchy-kbd-backlight.rules
+sudo udevadm control --reload-rules
+sudo udevadm trigger --settle --subsystem-match=leds
+```
 
 ## IPC Usage
 
