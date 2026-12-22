@@ -5,6 +5,7 @@ import importlib.util
 import json
 import os
 import re
+import shutil
 import subprocess
 import tempfile
 import unittest
@@ -223,6 +224,11 @@ class TestKbdCtl(unittest.TestCase):
                 f.write("3\n")
 
             calls = []
+            real_isfile = os.path.isfile
+
+            # The runner may not have brightnessctl; the code only checks it exists.
+            def fake_isfile(path):
+                return path == self.kbdctl.BRIGHTNESSCTL_BIN or real_isfile(path)
 
             def fake_run(cmd, input=None, capture_output=True, text=True, check=False):
                 calls.append((cmd, input))
@@ -233,6 +239,7 @@ class TestKbdCtl(unittest.TestCase):
                 mock.patch.object(self.kbdctl, "ASUS_WMI_PLATFORM", platform_dir),
                 mock.patch.object(self.kbdctl, "ASUS_WMI_DEBUG", debug_dir),
                 mock.patch.object(self.kbdctl.os, "geteuid", return_value=1000),
+                mock.patch.object(self.kbdctl.os.path, "isfile", side_effect=fake_isfile),
                 mock.patch.object(self.kbdctl.os, "access", return_value=False),
                 mock.patch.object(self.kbdctl.subprocess, "run", side_effect=fake_run),
             ):
@@ -351,8 +358,8 @@ class TestManifestAndSafety(unittest.TestCase):
             )
 
     def test_model_js_markup_neutralization_and_math(self):
-        node = "/usr/bin/node"
-        if not os.path.exists(node):
+        node = shutil.which("node")
+        if not node:
             self.skipTest("node not installed")
         with open(os.path.join(ROOT, "Model.js"), "r", encoding="utf-8") as f:
             js_src = re.sub(r"^\.pragma\s+library\s*", "", f.read())
